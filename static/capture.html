@@ -101,4 +101,51 @@
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
       await send(dataUrl, filterName);
+    } catch (err) {
+      setStatus("Couldn't access the camera. Allow camera access and reload.", true);
     }
+  }
+
+  function applyFilter(ctx, w, h, name) {
+    if (name === 'surprise') {
+      const opts = ['male', 'princess', 'mustache'];
+      name = opts[Math.floor(Math.random() * opts.length)];
+    }
+    const cx = w / 2, cy = h * 0.5;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (name === 'male') {
+      ctx.font = Math.round(w * 0.18) + 'px serif';
+      ctx.fillText('🧔', cx, cy);
+    } else if (name === 'princess') {
+      ctx.font = Math.round(w * 0.2) + 'px serif';
+      ctx.fillText('👑', cx, cy - h * 0.32);
+    } else if (name === 'mustache') {
+      ctx.font = Math.round(w * 0.22) + 'px serif';
+      ctx.fillText('〰️', cx, cy + h * 0.12);
+    }
+  }
+
+  async function send(dataUrl, filterName) {
+    setStatus('Sending…');
+    try {
+      const res = await fetch('/api/photo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl, filter: filterName })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        headline.textContent = 'Sent ✅';
+        sub.textContent = "That's it — check your Telegram.";
+        setStatus('');
+      } else {
+        setStatus('Error sending photo: ' + (data.error || 'unknown'), true);
+      }
+    } catch (e) {
+      setStatus('Could not reach the server.', true);
+    }
+  }
+</script>
+</body>
+</html>
