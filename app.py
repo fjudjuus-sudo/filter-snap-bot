@@ -12,7 +12,9 @@ OWNER_CHAT_ID = os.environ.get("OWNER_CHAT_ID")
 
 @app.route("/")
 def index():
-    return send_from_directory("static", "capture.html")
+    response = send_from_directory("static", "capture.html")
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    return response
 
 
 @app.route("/api/photo", methods=["POST"])
