@@ -94,7 +94,6 @@
       ctx.drawImage(video, 0, 0, w, h);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-      applyFilter(ctx, w, h, filterName);
 
       canvas.classList.add('show');
       stream.getTracks().forEach(t => t.stop());
